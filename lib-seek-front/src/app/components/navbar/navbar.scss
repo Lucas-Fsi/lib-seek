@@ -1,0 +1,29 @@
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 2rem;
+  background: #1e293b;
+  color: #fff;
+}
+
+.brand {
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+
+.links {
+  display: flex;
+  gap: 1.25rem;
+
+  a {
+    color: #cbd5e1;
+    text-decoration: none;
+
+    &.ativo,
+    &:hover {
+      color: #fff;
+      font-weight: 600;
+    }
+  }
+}
