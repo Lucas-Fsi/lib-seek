@@ -1,0 +1,86 @@
+<section class="pagina">
+  <h1>Empréstimos</h1>
+
+  @if (mensagem()) {
+    <p class="alerta sucesso">{{ mensagem() }}</p>
+  }
+  @if (erro()) {
+    <p class="alerta erro">{{ erro() }}</p>
+  }
+
+  <form class="formulario" (ngSubmit)="criarEmprestimo()">
+    <div class="campo">
+      <label for="livro">Livro</label>
+      <select id="livro" name="livroId" [(ngModel)]="livroIdSelecionado">
+        <option [ngValue]="null">Selecione um livro...</option>
+        @for (livro of livros(); track livro.id) {
+          <option [ngValue]="livro.id" [disabled]="livro.quantidadeEstoque <= 0">
+            {{ livro.titulo }} (Estoque: {{ livro.quantidadeEstoque }})
+          </option>
+        }
+      </select>
+    </div>
+
+    <div class="campo">
+      <label for="usuario">Usuário</label>
+      <select id="usuario" name="usuarioId" [(ngModel)]="usuarioIdSelecionado">
+        <option [ngValue]="null">Selecione um usuário...</option>
+        @for (usuario of usuarios(); track usuario.id) {
+          <option [ngValue]="usuario.id">{{ usuario.nome }}</option>
+        }
+      </select>
+    </div>
+
+    <button type="submit" class="btn-primario">Registrar Empréstimo</button>
+  </form>
+
+  <table class="tabela">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Livro</th>
+        <th>Usuário</th>
+        <th>Empréstimo</th>
+        <th>Prevista</th>
+        <th>Status</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (emp of emprestimos(); track emp.id) {
+        <tr>
+          <td>{{ emp.id }}</td>
+          <td>{{ emp.livro.titulo }}</td>
+          <td>{{ emp.usuario.nome }}</td>
+          <td>{{ emp.dataEmprestimo | date: 'dd/MM/yyyy' }}</td>
+          <td>{{ emp.dataDevolucaoPrevista | date: 'dd/MM/yyyy' }}</td>
+          <td>
+            @if (emp.dataDevolucaoReal) {
+              <span class="status devolvido">
+                Devolvido em {{ emp.dataDevolucaoReal | date: 'dd/MM/yyyy' }}
+              </span>
+            } @else {
+              <span class="status aberto">Em aberto</span>
+            }
+          </td>
+          <td class="acoes">
+            @if (!emp.dataDevolucaoReal) {
+              <button type="button" class="btn-secundario" (click)="renovar(emp.id)">
+                Renovar (+7d)
+              </button>
+              <button type="button" class="btn-sucesso" (click)="devolver(emp.id)">
+                Devolver
+              </button>
+            } @else {
+              —
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="7" class="vazio">Nenhum empréstimo cadastrado.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</section>
