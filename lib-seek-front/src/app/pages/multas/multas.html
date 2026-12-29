@@ -1,0 +1,101 @@
+<section class="pagina">
+  <div class="cabecalho">
+    <h1>Multas</h1>
+    <div class="filtros">
+      <button
+        type="button"
+        [class.ativo]="filtro() === 'todas'"
+        (click)="mudarFiltro('todas')"
+      >
+        Todas
+      </button>
+      <button
+        type="button"
+        [class.ativo]="filtro() === 'pendentes'"
+        (click)="mudarFiltro('pendentes')"
+      >
+        Pendentes
+      </button>
+    </div>
+  </div>
+
+  @if (mensagem()) {
+    <p class="alerta sucesso">{{ mensagem() }}</p>
+  }
+  @if (erro()) {
+    <p class="alerta erro">{{ erro() }}</p>
+  }
+
+  <table class="tabela">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Usuário</th>
+        <th>Livro</th>
+        <th>Valor</th>
+        <th>Geração</th>
+        <th>Status</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (multa of multas(); track multa.id) {
+        <tr>
+          <td>{{ multa.id }}</td>
+          <td>{{ multa.emprestimoDetalhes.nomeUsuario }}</td>
+          <td>{{ multa.emprestimoDetalhes.tituloLivro }}</td>
+          <td>
+            @if (editandoId() === multa.id) {
+              <input
+                type="number"
+                step="0.50"
+                min="0.01"
+                [(ngModel)]="novoValor"
+                class="input-valor"
+              />
+            } @else {
+              R$ {{ multa.valor | number: '1.2-2' }}
+            }
+          </td>
+          <td>{{ multa.dataGeracao | date: 'dd/MM/yyyy' }}</td>
+          <td>
+            <span class="status" [ngClass]="multa.status.toLowerCase()">
+              {{ multa.status }}
+              @if (multa.dataPagamento) {
+                ({{ multa.dataPagamento | date: 'dd/MM/yyyy' }})
+              }
+            </span>
+          </td>
+          <td class="acoes">
+            @if (multa.status === 'Pendente') {
+              @if (editandoId() === multa.id) {
+                <button type="button" class="btn-sucesso" (click)="salvarValor(multa.id)">
+                  Salvar
+                </button>
+                <button type="button" class="btn-secundario" (click)="cancelarEdicao()">
+                  Voltar
+                </button>
+              } @else {
+                <button type="button" class="btn-secundario" (click)="iniciarEdicao(multa)">
+                  Editar Valor
+                </button>
+                <button type="button" class="btn-sucesso" (click)="pagar(multa.id)">
+                  Pagar
+                </button>
+                <button type="button" class="btn-perigo" (click)="cancelar(multa.id)">
+                  Cancelar
+                </button>
+              }
+            } @else {
+              —
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="7" class="vazio">Nenhuma multa encontrada.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</section>

@@ -1,6 +1,9 @@
 import { Routes } from '@angular/router';
 import { Emprestimos } from './pages/emprestimos/emprestimos';
+import { Multas } from './pages/multas/multas';
 
 export const routes: Routes = [
-  { path: 'emprestimos', component: Emprestimos }
+  {path : '', redirectTo: 'emprestimos', pathMatch: 'full'},
+  { path: 'emprestimos', component: Emprestimos },
+  { path: 'multas', component: Multas}
 ];
